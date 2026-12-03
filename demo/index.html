@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dashboard — Canvas LMS Demo (Modern Canvas)</title>
+  <style>
+    :root {
+      --ic-brand-primary: #0374B5;
+      --ic-brand-font-color-dark: #2D3B45;
+      --ic-brand-global-nav-bgd: #394B58;
+      --ic-brand-global-nav-ic-icon-svg-fill: #FFFFFF;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Lato Extended", "Lato", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      color: #2D3B45;
+      background: #FFFFFF;
+      line-height: 1.5;
+    }
+    a { color: #0374B5; text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    /* Login Gate */
+    .mc-demo-login-wrap {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #F5F5F5;
+      padding: 24px;
+    }
+    .mc-demo-login-card {
+      width: 100%;
+      max-width: 400px;
+      background: #FFFFFF;
+      border: 1px solid #C7CDD1;
+      border-radius: 6px;
+      padding: 32px 28px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    }
+    .mc-demo-login-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 20px;
+      font-size: 20px;
+      font-weight: 700;
+      color: #2D3B45;
+    }
+    .mc-demo-login-badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #E6F2F9;
+      color: #0374B5;
+    }
+    .mc-demo-field { margin-bottom: 14px; }
+    .mc-demo-field label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: #2D3B45;
+    }
+    .mc-demo-field input {
+      width: 100%;
+      padding: 9px 11px;
+      font-size: 14px;
+      border: 1px solid #C7CDD1;
+      border-radius: 4px;
+      outline: none;
+    }
+    .mc-demo-field input:focus { border-color: #0374B5; }
+    .mc-demo-btn {
+      width: 100%;
+      padding: 10px 14px;
+      font-size: 14px;
+      font-weight: 600;
+      border: none;
+      border-radius: 4px;
+      background: #0374B5;
+      color: #FFFFFF;
+      cursor: pointer;
+      margin-top: 4px;
+    }
+    .mc-demo-btn:hover { background: #025E94; }
+    .mc-demo-hint {
+      margin-top: 14px;
+      padding: 10px 12px;
+      border-radius: 4px;
+      background: #F5F7F9;
+      font-size: 12px;
+      color: #556572;
+    }
+    .mc-demo-err {
+      color: #C9302C;
+      font-size: 12px;
+      margin: 6px 0 0;
+      display: none;
+    }
+
+    /* Native Canvas App Layout */
+    #application.ic-app {
+      display: none;
+      min-height: 100vh;
+    }
+    #application.ic-app.is-authed { display: block; }
+
+    #header.ic-app-header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      width: 84px;
+      background-color: var(--ic-brand-global-nav-bgd);
+      z-index: 100;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding-top: 8px;
+    }
+    .ic-app-header__logomark-container {
+      width: 100%;
+      display: flex;
+      justify-content: center;
+      padding: 8px 0 12px;
+    }
+    .ic-app-header__logomark {
+      width: 44px;
+      height: 44px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #FFFFFF;
+      font-weight: 800;
+      font-size: 18px;
+      background: rgba(255,255,255,0.12);
+    }
+    .ic-app-header__menu-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      width: 100%;
+    }
+    .ic-app-header__menu-list-item { width: 100%; }
+    .ic-app-header__menu-list-link {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 10px 4px;
+      color: #FFFFFF;
+      font-size: 11px;
+      text-decoration: none;
+      gap: 4px;
+    }
+    .ic-app-header__menu-list-item.ic-app-header__menu-list-item--active .ic-app-header__menu-list-link {
+      background: #FFFFFF;
+      color: #0374B5;
+    }
+    .ic-app-header__menu-list-link svg {
+      width: 24px;
+      height: 24px;
+      fill: currentColor;
+    }
+    .menu-item__text {
+      text-align: center;
+      line-height: 1.2;
+    }
+
+    #wrapper.ic-Layout-wrapper {
+      margin-left: 84px;
+      min-height: 100vh;
+      padding: 0 24px 40px;
+    }
+    #main.ic-Layout-columns {
+      display: flex;
+      align-items: flex-start;
+      gap: 28px;
+      max-width: 1440px;
+    }
+    #content-wrapper.ic-Layout-contentWrapper {
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+    #content.ic-Layout-contentMain {
+      padding: 18px 0;
+    }
+    .ic-Dashboard-header__layout {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid #C7CDD1;
+      padding-bottom: 12px;
+      margin-bottom: 20px;
+    }
+    .ic-Dashboard-header__title {
+      margin: 0;
+      font-size: 28px;
+      font-weight: 400;
+      color: #2D3B45;
+    }
+    .ic-DashboardCard__box__container {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(262px, 1fr));
+      gap: 24px;
+    }
+    .ic-DashboardCard {
+      background: #FFFFFF;
+      border: 1px solid #C7CDD1;
+      border-radius: 4px;
+      overflow: hidden;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.08);
+      display: flex;
+      flex-direction: column;
+    }
+    .ic-DashboardCard__header { position: relative; }
+    .ic-DashboardCard__header_hero {
+      height: 146px;
+      width: 100%;
+    }
+    .ic-DashboardCard__link {
+      display: block;
+      padding: 12px 16px 8px;
+      color: inherit;
+      text-decoration: none;
+    }
+    .ic-DashboardCard__header-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+      line-height: 1.3;
+    }
+    .ic-DashboardCard__header-subtitle {
+      font-size: 13px;
+      color: #6B7780;
+      margin-top: 2px;
+    }
+    .ic-DashboardCard__header-term {
+      font-size: 12px;
+      color: #6B7780;
+      margin-top: 2px;
+    }
+    .ic-DashboardCard__action-container {
+      display: flex;
+      gap: 18px;
+      padding: 10px 16px 14px;
+      color: #6B7780;
+      font-size: 13px;
+    }
+    .ic-DashboardCard__action {
+      color: #6B7780;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    #right-side-wrapper.ic-app-main-content__secondary {
+      width: 288px;
+      flex: 0 0 288px;
+      padding-top: 20px;
+    }
+    #right-side h2 {
+      font-size: 16px;
+      font-weight: 700;
+      margin: 0 0 10px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid #C7CDD1;
+    }
+    .to-do-list {
+      list-style: none;
+      margin: 0 0 24px;
+      padding: 0;
+    }
+    .todo-list-item {
+      padding: 10px 0;
+      border-bottom: 1px solid #EAECEF;
+      font-size: 13px;
+    }
+    .todo-list-item__title {
+      font-weight: 700;
+      display: block;
+    }
+    .todo-list-item__meta {
+      font-size: 12px;
+      color: #6B7780;
+      margin-top: 2px;
+    }
+
+    @media (max-width: 900px) {
+      #main.ic-Layout-columns { flex-direction: column; }
+      #right-side-wrapper.ic-app-main-content__secondary { width: 100%; flex: none; }
+    }
+    @media (max-width: 640px) {
+      #header.ic-app-header {
+        position: static;
+        width: 100%;
+        height: auto;
+        flex-direction: row;
+        padding: 4px 8px;
+        overflow-x: auto;
+      }
+      .ic-app-header__logomark-container { display: none; }
+      .ic-app-header__menu-list { display: flex; }
+      #wrapper.ic-Layout-wrapper { margin-left: 0; padding: 0 14px 32px; }
+    }
+  </style>
+  <script>
+    // Minimal Canvas ENV & API mock so Modern Canvas scripts render cleanly without backend errors
+    (function () {
+      var now = Date.now();
+      var day = 86400000;
+      var courses = [
+        { id: 101, name: "CS 101: Introduction to Computer Science", course_code: "CS 101", term: { name: "Fall 2026" }, enrollments: [{ type: "student", computed_current_score: 94.5 }] },
+        { id: 102, name: "MATH 204: Linear Algebra", course_code: "MATH 204", term: { name: "Fall 2026" }, enrollments: [{ type: "student", computed_current_score: 91.2 }] },
+        { id: 103, name: "PHYS 150: Classical Mechanics", course_code: "PHYS 150", term: { name: "Fall 2026" }, enrollments: [{ type: "student", computed_current_score: 89.3 }] },
+        { id: 104, name: "HIST 112: Modern World History", course_code: "HIST 112", term: { name: "Fall 2026" }, enrollments: [{ type: "student", computed_current_score: 96.0 }] }
+      ];
+      var cards = [
+        { id: 101, shortName: "CS 101: Intro to Computer Science", originalName: "CS 101: Introduction to Computer Science", courseCode: "CS 101", term: "Fall 2026", href: "#course-101", color: "#2D6A4F" },
+        { id: 102, shortName: "MATH 204: Linear Algebra", originalName: "MATH 204: Linear Algebra", courseCode: "MATH 204", term: "Fall 2026", href: "#course-102", color: "#3A5A8C" },
+        { id: 103, shortName: "PHYS 150: Classical Mechanics", originalName: "PHYS 150: Classical Mechanics", courseCode: "PHYS 150", term: "Fall 2026", href: "#course-103", color: "#8C4A32" },
+        { id: 104, shortName: "HIST 112: Modern World History", originalName: "HIST 112: Modern World History", courseCode: "HIST 112", term: "Fall 2026", href: "#course-104", color: "#6B4C7A" }
+      ];
+      var plannerItems = [
+        {
+          plannable_type: "assignment",
+          plannable_id: 5001,
+          course_id: 101,
+          context_name: "CS 101",
+          plannable_date: new Date(now + day).toISOString(),
+          html_url: "#assignment-5001",
+          submissions: { submitted: false, graded: false, missing: false },
+          plannable: { id: 5001, title: "Lab 4: Recursion & Trees", due_at: new Date(now + day).toISOString(), points_possible: 100 }
+        },
+        {
+          plannable_type: "quiz",
+          plannable_id: 5002,
+          course_id: 102,
+          context_name: "MATH 204",
+          plannable_date: new Date(now + 2 * day).toISOString(),
+          html_url: "#quiz-5002",
+          submissions: { submitted: false, graded: false, missing: false },
+          plannable: { id: 5002, title: "Quiz 3: Eigenvalues", due_at: new Date(now + 2 * day).toISOString(), points_possible: 50 }
+        },
+        {
+          plannable_type: "assignment",
+          plannable_id: 5003,
+          course_id: 103,
+          context_name: "PHYS 150",
+          plannable_date: new Date(now + 4 * day).toISOString(),
+          html_url: "#assignment-5003",
+          submissions: { submitted: true, graded: true, missing: false },
+          plannable: { id: 5003, title: "Problem Set 5: Rotational Dynamics", due_at: new Date(now + 4 * day).toISOString(), points_possible: 40 }
+        }
+      ];
+
+      window.ENV = {
+        current_user_id: "1001",
+        current_user: { id: "1001", display_name: "Demo Student", avatar_image_url: "" },
+        COURSES: courses
+      };
+
+      var origFetch = window.fetch ? window.fetch.bind(window) : null;
+      if (origFetch) {
+        window.fetch = function (input, init) {
+          var url = typeof input === "string" ? input : (input && input.url) || "";
+          if (url.indexOf("/api/v1/") !== -1) {
+            var payload = [];
+            if (url.indexOf("/api/v1/users/self") !== -1) {
+              payload = { id: 1001, name: "Demo Student", short_name: "Demo Student", primary_email: "reviewer@moderncanvas.demo" };
+            } else if (url.indexOf("/api/v1/dashboard/dashboard_cards") !== -1) {
+              payload = cards;
+            } else if (url.indexOf("/api/v1/courses") !== -1) {
+              payload = courses;
+            } else if (url.indexOf("/api/v1/planner/items") !== -1) {
+              payload = plannerItems;
+            } else if (url.indexOf("/api/v1/conversations") !== -1) {
+              payload = [
+                { id: 901, subject: "Welcome to CS 101 Lab 4", last_message: "Office hours moved to Thursday 3 PM.", last_message_at: new Date(now - 3600000).toISOString(), participants: [{ id: 201, name: "Prof. Alan" }] }
+              ];
+            } else if (url.indexOf("/api/v1/announcements") !== -1) {
+              payload = [
+                { id: 801, title: "Midterm Review Session", message: "Review slides are now posted in Modules.", posted_at: new Date(now - 7200000).toISOString(), context_code: "course_101" }
+              ];
+            }
+            return Promise.resolve(new Response(JSON.stringify(payload), {
+              status: 200,
+              headers: { "Content-Type": "application/json" }
+            }));
+          }
+          return origFetch(input, init);
+        };
+      }
+    })();
+  </script>
+</head>
+<body class="with-left-side course-menu-expanded ic-no-flex primary-nav-expanded">
+
+  <!-- Demo Login Gate -->
+  <div id="mc-demo-login" class="mc-demo-login-wrap">
+    <form id="mc-demo-login-form" class="mc-demo-login-card">
+      <div class="mc-demo-login-brand">
+        <span>Canvas LMS</span>
+        <span class="mc-demo-login-badge">Demo</span>
+      </div>
+      <div class="mc-demo-field">
+        <label for="mc-demo-email">Email</label>
+        <input id="mc-demo-email" type="email" value="reviewer@moderncanvas.demo" autocomplete="username" required>
+      </div>
+      <div class="mc-demo-field">
+        <label for="mc-demo-pass">Password</label>
+        <input id="mc-demo-pass" type="password" value="ModernCanvas2026!" autocomplete="current-password" required>
+      </div>
+      <button class="mc-demo-btn" type="submit">Log In</button>
+      <div id="mc-demo-err" class="mc-demo-err">Invalid demo credentials.</div>
+      <div class="mc-demo-hint">
+        Demo environment for reviewing the <b>Modern Canvas</b> Safari Web Extension.<br>
+        Account: <code>reviewer@moderncanvas.demo</code> / <code>ModernCanvas2026!</code>
+      </div>
+    </form>
+  </div>
+
+  <!-- Mock Canvas Application -->
+  <div id="application" class="ic-app">
+    <header id="header" class="ic-app-header no-print">
+      <div class="ic-app-header__logomark-container">
+        <a href="#dashboard" class="ic-app-header__logomark" aria-label="Dashboard">C</a>
+      </div>
+      <nav class="ic-app-header__main-navigation" aria-label="Global Navigation">
+        <ul id="menu" class="ic-app-header__menu-list">
+          <li class="ic-app-header__menu-list-item">
+            <a id="global_nav_profile_link" href="#account" class="ic-app-header__menu-list-link">
+              <svg viewBox="0 0 24 24"><path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z"/></svg>
+              <span class="menu-item__text">Account</span>
+            </a>
+          </li>
+          <li class="ic-app-header__menu-list-item ic-app-header__menu-list-item--active">
+            <a id="global_nav_dashboard_link" href="#dashboard" class="ic-app-header__menu-list-link">
+              <svg viewBox="0 0 24 24"><path d="M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z"/></svg>
+              <span class="menu-item__text">Dashboard</span>
+            </a>
+          </li>
+          <li class="ic-app-header__menu-list-item">
+            <a id="global_nav_courses_link" href="#courses" class="ic-app-header__menu-list-link">
+              <svg viewBox="0 0 24 24"><path d="M18 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zM6 4h5v8l-2.5-1.5L6 12V4z"/></svg>
+              <span class="menu-item__text">Courses</span>
+            </a>
+          </li>
+          <li class="ic-app-header__menu-list-item">
+            <a id="global_nav_calendar_link" href="#calendar" class="ic-app-header__menu-list-link">
+              <svg viewBox="0 0 24 24"><path d="M19 4h-1V2h-2v2H8V2H6v2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 16H5V9h14v11z"/></svg>
+              <span class="menu-item__text">Calendar</span>
+            </a>
+          </li>
+          <li class="ic-app-header__menu-list-item">
+            <a id="global_nav_conversations_link" href="#inbox" class="ic-app-header__menu-list-link">
+              <svg viewBox="0 0 24 24"><path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4-8 5-8-5V6l8 5 8-5v2z"/></svg>
+              <span class="menu-item__text">Inbox</span>
+            </a>
+          </li>
+          <li class="ic-app-header__menu-list-item">
+            <a id="global_nav_history_link" href="#history" class="ic-app-header__menu-list-link">
+              <svg viewBox="0 0 24 24"><path d="M13 3a9 9 0 0 0-9 9H1l3.89 3.89.07.14L9 12H6c0-3.87 3.13-7 7-7s7 3.13 7 7-3.13 7-7 7c-1.93 0-3.68-.79-4.94-2.06l-1.42 1.42A8.954 8.954 0 0 0 13 21a9 9 0 0 0 0-18zm-1 5v5l4.28 2.54.72-1.21-3.5-2.08V8H12z"/></svg>
+              <span class="menu-item__text">History</span>
+            </a>
+          </li>
+          <li class="ic-app-header__menu-list-item">
+            <a id="global_nav_help_link" href="#help" class="ic-app-header__menu-list-link">
+              <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 17h-2v-2h2v2zm2.07-7.75-.9.92C13.45 12.9 13 13.5 13 15h-2v-.5c0-1.1.45-2.1 1.17-2.83l1.24-1.26c.37-.36.59-.86.59-1.41 0-1.1-.9-2-2-2s-2 .9-2 2H8c0-2.21 1.79-4 4-4s4 1.79 4 4c0 .88-.36 1.68-.93 2.25z"/></svg>
+              <span class="menu-item__text">Help</span>
+            </a>
+          </li>
+        </ul>
+      </nav>
+    </header>
+
+    <div id="wrapper" class="ic-Layout-wrapper">
+      <div id="main" class="ic-Layout-columns">
+        <div id="content-wrapper" class="ic-Layout-contentWrapper">
+          <div id="content" class="ic-Layout-contentMain" role="main">
+            <div class="ic-Dashboard-header__layout">
+              <h1 class="ic-Dashboard-header__title">Dashboard</h1>
+              <a href="#logout" id="mc-demo-logout" style="font-size:13px;">Sign out</a>
+            </div>
+
+            <div id="dashboard_header_container"></div>
+            <div class="ic-DashboardCard__box">
+              <div class="ic-DashboardCard__box__container">
+                <div class="ic-DashboardCard" data-course-id="101">
+                  <div class="ic-DashboardCard__header">
+                    <div class="ic-DashboardCard__header_hero" style="background: linear-gradient(135deg, #2D6A4F, #52B788);"></div>
+                    <a class="ic-DashboardCard__link" href="/courses/101">
+                      <div class="ic-DashboardCard__header_content">
+                        <h3 class="ic-DashboardCard__header-title" style="color:#2D6A4F;">CS 101: Intro to Computer Science</h3>
+                        <div class="ic-DashboardCard__header-subtitle">CS 101</div>
+                        <div class="ic-DashboardCard__header-term">Fall 2026</div>
+                      </div>
+                    </a>
+                    <div class="ic-DashboardCard__action-container">
+                      <a class="ic-DashboardCard__action" href="/courses/101/announcements">Announcements (2)</a>
+                      <a class="ic-DashboardCard__action" href="/courses/101/assignments">Assignments</a>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="ic-DashboardCard" data-course-id="102">
+                  <div class="ic-DashboardCard__header">
+                    <div class="ic-DashboardCard__header_hero" style="background: linear-gradient(135deg, #3A5A8C, #6A8EC2);"></div>
+                    <a class="ic-DashboardCard__link" href="/courses/102">
+                      <div class="ic-DashboardCard__header_content">
+                        <h3 class="ic-DashboardCard__header-title" style="color:#3A5A8C;">MATH 204: Linear Algebra</h3>
+                        <div class="ic-DashboardCard__header-subtitle">MATH 204</div>
+                        <div class="ic-DashboardCard__header-term">Fall 2026</div>
+                      </div>
+                    </a>
+                    <div class="ic-DashboardCard__action-container">
+                      <a class="ic-DashboardCard__action" href="/courses/102/assignments">Assignments</a>
+                      <a class="ic-DashboardCard__action" href="/courses/102/grades">Grades</a>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="ic-DashboardCard" data-course-id="103">
+                  <div class="ic-DashboardCard__header">
+                    <div class="ic-DashboardCard__header_hero" style="background: linear-gradient(135deg, #8C4A32, #C97A5B);"></div>
+                    <a class="ic-DashboardCard__link" href="/courses/103">
+                      <div class="ic-DashboardCard__header_content">
+                        <h3 class="ic-DashboardCard__header-title" style="color:#8C4A32;">PHYS 150: Classical Mechanics</h3>
+                        <div class="ic-DashboardCard__header-subtitle">PHYS 150</div>
+                        <div class="ic-DashboardCard__header-term">Fall 2026</div>
+                      </div>
+                    </a>
+                    <div class="ic-DashboardCard__action-container">
+                      <a class="ic-DashboardCard__action" href="/courses/103/assignments">Assignments</a>
+                      <a class="ic-DashboardCard__action" href="/courses/103/grades">Grades</a>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="ic-DashboardCard" data-course-id="104">
+                  <div class="ic-DashboardCard__header">
+                    <div class="ic-DashboardCard__header_hero" style="background: linear-gradient(135deg, #6B4C7A, #9D7EB0);"></div>
+                    <a class="ic-DashboardCard__link" href="/courses/104">
+                      <div class="ic-DashboardCard__header_content">
+                        <h3 class="ic-DashboardCard__header-title" style="color:#6B4C7A;">HIST 112: Modern World History</h3>
+                        <div class="ic-DashboardCard__header-subtitle">HIST 112</div>
+                        <div class="ic-DashboardCard__header-term">Fall 2026</div>
+                      </div>
+                    </a>
+                    <div class="ic-DashboardCard__action-container">
+                      <a class="ic-DashboardCard__action" href="/courses/104/announcements">Announcements (1)</a>
+                      <a class="ic-DashboardCard__action" href="/courses/104/assignments">Assignments</a>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <aside id="right-side-wrapper" class="ic-app-main-content__secondary">
+          <div id="right-side">
+            <h2>To Do</h2>
+            <ul class="to-do-list">
+              <li class="todo-list-item">
+                <a class="todo-list-item__title" href="#assignment-5001">Lab 4: Recursion &amp; Trees</a>
+                <div class="todo-list-item__meta">CS 101 · 100 pts · Due Tomorrow</div>
+              </li>
+              <li class="todo-list-item">
+                <a class="todo-list-item__title" href="#quiz-5002">Quiz 3: Eigenvalues</a>
+                <div class="todo-list-item__meta">MATH 204 · 50 pts · Due in 2 days</div>
+              </li>
+            </ul>
+
+            <h2>Recent Feedback</h2>
+            <ul class="to-do-list">
+              <li class="todo-list-item">
+                <span class="todo-list-item__title">Problem Set 5: Rotational Dynamics</span>
+                <div class="todo-list-item__meta">PHYS 150 · 38 / 40</div>
+              </li>
+            </ul>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var loginWrap = document.getElementById('mc-demo-login');
+      var app = document.getElementById('application');
+      var form = document.getElementById('mc-demo-login-form');
+      var err = document.getElementById('mc-demo-err');
+      var KEY = 'mc_demo_authed';
+
+      function setAuthed(ok) {
+        if (ok) {
+          sessionStorage.setItem(KEY, '1');
+          loginWrap.style.display = 'none';
+          app.classList.add('is-authed');
+        } else {
+          sessionStorage.removeItem(KEY);
+          app.classList.remove('is-authed');
+          loginWrap.style.display = 'flex';
+        }
+      }
+
+      if (sessionStorage.getItem(KEY) === '1') {
+        setAuthed(true);
+      }
+
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        var email = document.getElementById('mc-demo-email').value.trim().toLowerCase();
+        var pass = document.getElementById('mc-demo-pass').value;
+        if (email === 'reviewer@moderncanvas.demo' && pass === 'ModernCanvas2026!') {
+          err.style.display = 'none';
+          setAuthed(true);
+        } else {
+          err.style.display = 'block';
+        }
+      });
+
+      document.getElementById('mc-demo-logout').addEventListener('click', function (e) {
+        e.preventDefault();
+        setAuthed(false);
+      });
+    })();
+  </script>
+</body>
+</html>
